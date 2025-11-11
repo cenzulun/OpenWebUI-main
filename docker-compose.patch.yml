@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui-patch
+    ports:
+      - "3000:8080"
+    environment:
+      - WEBUI_SECRET_KEY=your-secret-key-here
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - VITE_DIFY_BASE_URL=http://192.168.1.4:30002
+      - VITE_DIFY_ENABLED=true
+      - VITE_DIFY_DEBUG=true
+    volumes:
+      # 数据持久化
+      - open-webui-data:/app/backend/data
+
+      # 只挂载修改的文件 - Dify集成相关
+      - ./src/lib/components/icons/Dify.svelte:/app/src/lib/components/icons/Dify.svelte
+      - ./src/lib/config/dify.ts:/app/src/lib/config/dify.ts
+      - ./src/lib/utils/dify-sso.ts:/app/src/lib/utils/dify-sso.ts
+      - ./src/lib/components/chat/Settings/Dify.svelte:/app/src/lib/components/chat/Settings/Dify.svelte
+      - ./src/lib/components/layout/Sidebar/UserMenu.svelte:/app/src/lib/components/layout/Sidebar/UserMenu.svelte
+      - ./src/lib/components/chat/SettingsModal.svelte:/app/src/lib/components/chat/SettingsModal.svelte
+
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  open-webui-data:

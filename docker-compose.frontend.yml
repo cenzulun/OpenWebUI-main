@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # 前端开发服务器
+  open-webui-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev.frontend
+    container_name: open-webui-frontend-dev
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_DIFY_BASE_URL=http://192.168.1.4:30002
+      - VITE_DIFY_ENABLED=true
+      - VITE_DIFY_DEBUG=true
+    volumes:
+      - ./src:/app/src
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - ./static:/app/static
+      - ./.env.local:/app/.env.local
+    working_dir: /app
+    command: npm run dev -- --host 0.0.0.0
+    restart: unless-stopped
+
+  # 后端服务（使用现有镜像）
+  open-webui-backend:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui-backend-dev
+    ports:
+      - "8080:8080"
+    environment:
+      - WEBUI_SECRET_KEY=your-secret-key-here
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+    volumes:
+      - open-webui-data:/app/backend/data
+      # 挂载后端源码
+      - ./backend:/app/backend
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  open-webui-data:
