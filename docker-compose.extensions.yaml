@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  open-webui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - ENABLE_EXTENSIONS=true
+    image: open-webui:extensions
+    container_name: open-webui-extensions
+    restart: unless-stopped
+    ports:
+      - "3000:8080"
+    environment:
+      # Extensions Configuration
+      - EXTENSION_QWEN_CODER_ENABLED=true
+      - EXTENSION_QWEN_CODER_MODEL_ID=qwen2.5-coder:7b
+      - EXTENSION_QWEN_CODER_OLLAMA_URL=http://host.docker.internal:11434
+      - EXTENSION_QWEN_CODER_MAX_FILE_SIZE=50000
+
+      - EXTENSION_LLMLINGUA_ENABLED=true
+      - EXTENSION_LLMLINGUA_COMPRESSION_RATIO=0.5
+      - EXTENSION_LLMLINGUA_HIERARCHICAL=true
+
+      - EXTENSION_CODE_EXECUTOR_ENABLED=true
+      - EXTENSION_CODE_EXECUTOR_TIMEOUT=30
+      - EXTENSION_CODE_EXECUTOR_ALLOWED_MODULES=math,json,datetime,collections,itertools,re
+
+      - EXTENSION_SOURCE_MAPPER_ENABLED=true
+
+      # Open WebUI Configuration
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - WEBUI_SECRET_KEY=your-secret-key-here
+      - WEBUI_JWT_SECRET_KEY=your-jwt-secret-key
+    volumes:
+      - open-webui:/app/backend/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - open-webui-network
+
+  # Optional: Ollama service for Qwen2.5-Coder
+  ollama:
+    image: ollama/ollama:latest
+    container_name: open-webui-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    networks:
+      - open-webui-network
+
+volumes:
+  open-webui:
+    driver: local
+  ollama:
+    driver: local
+
+networks:
+  open-webui-network:
+    driver: bridge

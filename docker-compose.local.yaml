@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui-extensions-local
+    restart: unless-stopped
+    ports:
+      - "3000:8080"
+    environment:
+      # 智能上下文管理 - 核心功能
+      - EXTENSION_SMART_CONTEXT_ENABLED=true
+      - EXTENSION_SMART_CONTEXT_MAX_CONTEXT_TOKENS=128000
+      - EXTENSION_SMART_CONTEXT_SAFE_THRESHOLD=0.75
+      - EXTENSION_SMART_CONTEXT_WARNING_THRESHOLD=0.9
+
+      # 其他扩展暂时禁用
+      - EXTENSION_QWEN_CODER_ENABLED=false
+      - EXTENSION_LLMLINGUA_ENABLED=false
+      - EXTENSION_CODE_EXECUTOR_ENABLED=false
+      - EXTENSION_SOURCE_MAPPER_ENABLED=false
+
+      # Open WebUI Configuration
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - WEBUI_SECRET_KEY=local-secret-key
+      - WEBUI_JWT_SECRET_KEY=local-jwt-secret-key
+
+      # RAG Configuration - 智能压缩模式（推荐）
+      - RAG_FULL_CONTEXT=true
+      - MAX_CONTEXT_TOKENS=100000
+      - ENABLE_COMPRESSION=true
+      - COMPRESSION_THRESHOLD=80000
+      - COMPRESSION_PROMPT="请提炼以下文档的关键信息，包括：1)核心事实和数据 2)重要结论和发现 3)关键技术细节。保持原文准确性，压缩冗余描述。"
+    volumes:
+      - open-webui:/app/backend/data
+      # 挂载修改的代码文件（持久化）
+      - ./backend/open_webui/extensions:/app/backend/open_webui/extensions:ro
+      - ./backend/open_webui/routers/files.py:/app/backend/open_webui/routers/files.py:ro
+      - ./backend/open_webui/main.py:/app/backend/open_webui/main.py:ro
+      - ./backend/open_webui/retrieval/utils.py:/app/backend/open_webui/retrieval/utils.py:ro
+      - ./backend/open_webui/utils/file_parser.py:/app/backend/open_webui/utils/file_parser.py:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - open-webui-network
+
+volumes:
+  open-webui:
+    driver: local
+
+networks:
+  open-webui-network:
+    driver: bridge

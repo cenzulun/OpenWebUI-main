@@ -1,0 +1,15 @@
+# syntax=docker/dockerfile:1
+# 继承官方 Open WebUI 镜像并添加扩展
+
+FROM ghcr.io/open-webui/open-webui:main
+
+# 安装扩展依赖
+USER root
+RUN pip install --no-cache-dir llmlingua
+
+# 复制扩展代码
+COPY backend/open_webui/extensions /app/backend/open_webui/extensions
+COPY backend/requirements.txt /tmp/extensions_requirements.txt
+RUN if [ -s /tmp/extensions_requirements.txt ]; then pip install --no-cache-dir -r /tmp/extensions_requirements.txt; fi
+
+USER 1000
