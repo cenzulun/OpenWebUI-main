@@ -140,7 +140,7 @@ firecrawl-py==4.10.0
 
 ## Trace
 opentelemetry-api==1.38.0
-opentelemetry-sdk==1.38.0
+opentelemetry-sdk==1.39.1
 opentelemetry-exporter-otlp==1.38.0
 opentelemetry-instrumentation==0.59b0
 opentelemetry-instrumentation-fastapi==0.59b0
